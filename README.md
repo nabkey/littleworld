@@ -8,6 +8,10 @@ adjusting itself during its life.
 
 The simulation is deterministic: the same config and seed give the same world.
 
+**See it live: <https://littleworld.nabkey.com>.** An interactive explainer where evolved
+minds run in your browser: a live island, a mind taken apart while it thinks, evolution,
+the hunger call that emerged, and a lab for experimenting on one mind yourself.
+
 ## Crates
 
 | Crate | What it is |
