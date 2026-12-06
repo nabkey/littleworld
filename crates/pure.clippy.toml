@@ -1,0 +1,26 @@
+# Clippy config for the pure crates: tank-sim, tank-brain and tank-observe each link their
+# clippy.toml here. It turns determinism and no-IO into lint errors.
+#
+# A real exception (a profiler, a bench) gets a local
+# `#[allow(clippy::disallowed_methods, reason = "...")]` saying why it cannot change sim state.
+
+allow-print-in-tests = true
+allow-dbg-in-tests = true
+
+disallowed-types = [
+  { path = "std::collections::HashMap", reason = "random iteration order breaks determinism; use Vec, BTreeMap or an index map" },
+  { path = "std::collections::HashSet", reason = "random iteration order breaks determinism; use Vec or BTreeSet" },
+  { path = "std::time::SystemTime", reason = "no wall-clock time in the simulation" },
+]
+
+disallowed-methods = [
+  { path = "std::time::Instant::now", reason = "no wall-clock time in the simulation" },
+  { path = "std::env::var", reason = "behaviour comes from Config, not the environment" },
+  { path = "std::env::var_os", reason = "behaviour comes from Config, not the environment" },
+  { path = "std::thread::spawn", reason = "parallel work goes through rayon over per-agent slots" },
+  { path = "std::fs::read", reason = "the pure crates do no IO" },
+  { path = "std::fs::read_to_string", reason = "the pure crates do no IO" },
+  { path = "std::fs::write", reason = "the pure crates do no IO" },
+  { path = "std::fs::File::open", reason = "the pure crates do no IO" },
+  { path = "std::fs::File::create", reason = "the pure crates do no IO" },
+]

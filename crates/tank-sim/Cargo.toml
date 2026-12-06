@@ -1,0 +1,21 @@
+[package]
+name = "tank-sim"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+toml.workspace = true
+rayon.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[features]
+# Phase timers for `tank-cli bench` (see src/prof.rs).
+profile = []
+
+[lints]
+workspace = true

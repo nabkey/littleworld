@@ -1,0 +1,187 @@
+seed = 9
+
+[world]
+width = 256
+height = 256
+border = 2
+water_share = 0.4
+mountain_share = 0.12
+min_plains = 0.2
+min_forest = 0.2
+min_mountain = 0.06
+elevation_scale = 56.0
+moisture_scale = 80.0
+falloff = 1.4
+rivers = 24
+river_boost = 1.6
+river_boost_radius = 2
+max_gen_attempts = 8
+grain_cap = 10.0
+fruit_cap = 10.0
+ore_cap = 5.0
+grain_regrowth = 0.0012
+fruit_regrowth = 0.0012
+ore_regrowth = 0.00006
+season_growth = [
+    1.0,
+    1.25,
+    0.8,
+    0.35,
+]
+glut_days = 10
+glut_factor = 4.0
+bounty_per_day = 16.0
+bounty_food = 70.0
+bounty_take = 7.0
+bounty_days = 15
+bounty_solo_take = 1.5
+bounty_take3 = 0.0
+bounty_window = 0
+bounty_any_side = true
+cave_density = 0.1
+cold_cost = 0.05
+path_move_discount = 0.35
+landscape_fields = true
+bounty_shyness = 0.0
+child_tuck_warmth = 0.35
+death_miasma_cost = 0.0
+river_riparian = 0.45
+
+[body]
+meter_max = 100.0
+metabolism_cost = 0.05
+comfort = 30.0
+health_max = 100.0
+starve_damage = 0.15
+recover_rate = 0.2
+inventory_capacity = 20.0
+spoil_rate = 0.007
+keep_factor = 0.05
+nutrition_per_unit = 10.0
+lifespan_mean_years = 4.0
+lifespan_sd_years = 0.5
+lifespan_max_years = 10.0
+trait_noise = 0.04
+kin_noise = 0.05
+start_meters = 0.8
+childhood_founder_days = 10.0
+childhood_noise_days = 4.0
+childhood_max_days = 180.0
+childhood_min_days = 60.0
+
+[actions]
+cost_move = 0.05
+cost_gather = 0.05
+cost_eat = 0.0
+cost_give = 0.02
+cost_attack = 0.4
+cost_reproduce = 0.1
+gather_base = 1.0
+ore_gather = 0.3
+bite = 2.0
+give_amount = 1.0
+attack_damage = 8.0
+reproduce_threshold = 75.0
+endowment = 15.0
+maturity_days = 120.0
+courting_ticks = 45
+courting_sound = 0.35
+
+[engine]
+founders = 400
+population_floor = 60
+sense_radius = 2
+hall_of_fame = 64
+controller = "neural2"
+plenty_years = 25.0
+plenty_mode = "earned"
+plenty_hunger_ratio = 0.5
+plenty_birth_ratio = 0.9
+plenty_migrant_share = 0.1
+plenty_streak_years = 3
+plenty_max_years = 300.0
+plenty_factor = 0.4
+plenty_taper_years = 40.0
+asexual_taper = true
+hear_radius = 6
+call_cost = 0.0
+alphabet = 8
+deaf = false
+hide_health = false
+child_call_cost = -1.0
+child_mute = false
+child_move_every = 1
+endowment_spread = 0.0
+child_hand_fed = false
+child_starve_damage = 0.4
+child_meter_cap = 0.0
+child_give_amount = 0.0
+
+[calendar]
+ticks_per_day = 10
+days_per_season = 60
+
+[brain]
+hidden = 32
+temperature = 1.0
+fast_bound = 1.0
+max_eta = 0.05
+max_decay = 0.05
+child_learning_boost = 3.0
+max_imitation = 0.02
+sigma_init = 0.05
+sigma_init_out = 0.2
+sigma_min = 0.01
+sigma_max = 0.5
+tau = 0.1
+tau_block = 0.2
+mutation_prob = 0.1
+founder_silence_bias = 0.0
+sigma_init_audio = 0.1
+plastic_skip = false
+trace_lambda = 0.88
+relief_learning = false
+relief_eta = 2.0
+relief_bound = 3.0
+relief_keep = 0.98
+relief_lambda = 0.9
+relief_baseline_rate = 0.15
+relief_baseline_init = 0.15
+
+[observatory]
+recent_days = 480
+tie_half_life_days = 60.0
+partition_every_days = 5
+min_people = 8
+people_resolution = 0.2
+identity_overlap = 0.3
+people_hysteresis = 4
+notable_people = 20
+people_grace = 6
+territory_cell = 4
+territory_half_life_days = 60.0
+territory_threshold = 0.15
+territory_dominance = 1.5
+exchange_window_ticks = 20
+relation_half_life_days = 30.0
+war_rate = 0.005
+war_enter_days = 30
+war_exit_days = 45
+eldest_min_years = 2.0
+kept_min = 40.0
+trade_rate = 0.0003
+alliance_rate = 0.002
+alliance_days = 60
+chief_z = 2.0
+chief_lead = 1.0
+chief_days = 20
+lexicon_min_count = 30
+lexicon_lift = 1.5
+famine_share = 0.25
+famine_anomaly = 1.5
+boom_growth = 0.3
+money_threshold = 0.2
+big_lineage = 50
+minor_per_season = 6
+diversity_sample = 64
+keyframe_every_days = 60

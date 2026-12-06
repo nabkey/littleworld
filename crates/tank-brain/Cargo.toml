@@ -1,0 +1,18 @@
+[package]
+name = "tank-brain"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tank-sim.workspace = true
+serde.workspace = true
+postcard.workspace = true
+rayon.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

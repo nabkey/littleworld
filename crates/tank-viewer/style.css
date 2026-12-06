@@ -1,0 +1,366 @@
+/* The Living Atlas: almanac typography and layout. */
+
+@font-face { font-family: "EB Garamond"; src: url(fonts/EBGaramond.ttf) format("truetype"); font-weight: 400 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url(fonts/EBGaramond-Italic.ttf) format("truetype"); font-weight: 400 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Cormorant SC"; src: url(fonts/CormorantSC-Medium.ttf) format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Cormorant SC"; src: url(fonts/CormorantSC-SemiBold.ttf) format("truetype"); font-weight: 600; font-display: swap; }
+
+:root {
+  --paper: #F2EAD8;
+  --paper-shade: #E4D7BC;
+  --paper-deep: #D9CBAE;
+  --ink: #2E2A24;
+  --ink-soft: #6B6253;
+  --rule: rgba(46, 42, 36, 0.22);
+  --grain: #C2922B;
+  --fruit: #8A3B4E;
+  --ore: #4F6378;
+  --blood: #A2412F;
+  --health: #6E7F5A;
+  --mast: 54px;
+  --panel: 380px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); }
+body {
+  font-family: "EB Garamond", Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.45;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app { position: fixed; inset: 0; overflow: hidden; }
+canvas.map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+canvas.map:active { cursor: grabbing; }
+
+button {
+  font: 500 14px/1 "Cormorant SC", "EB Garamond", serif;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 5px 8px 6px;
+  cursor: pointer;
+}
+button:hover { background: rgba(46, 42, 36, 0.06); }
+button:disabled { opacity: 0.35; cursor: default; }
+button.on, button.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+/* ---- masthead ---- */
+.masthead {
+  position: absolute; top: 0; left: 0; right: 0; height: var(--mast);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 18px;
+  padding: 0 18px;
+  background: linear-gradient(rgba(242, 234, 216, 0.95), rgba(242, 234, 216, 0.88));
+  border-bottom: 1px solid var(--rule);
+  box-shadow: 0 2px 10px rgba(46, 42, 36, 0.06);
+  transition: opacity 0.8s ease;
+  z-index: 3;
+}
+.run { font: 600 21px/1 "Cormorant SC", serif; letter-spacing: 0.16em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.date { font-size: 21px; white-space: nowrap; text-align: center; }
+.date .season { color: var(--ink-soft); margin-right: 0.4em; font-size: 18px; }
+.date .day { color: var(--ink-soft); margin-left: 0.7em; font-style: italic; font-size: 15px; }
+.vitals { display: flex; align-items: center; justify-content: flex-end; gap: 12px; white-space: nowrap; }
+.pop { font-size: 16px; color: var(--ink-soft); }
+.pop .num { color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.controls { display: inline-flex; gap: 4px; align-items: center; }
+.controls .play { min-width: 34px; }
+.speeds { display: inline-flex; margin-left: 4px; }
+.speeds button { border-radius: 0; margin-left: -1px; padding: 5px 6px 6px; }
+.speeds button:first-child { border-radius: 2px 0 0 2px; }
+.speeds button:last-child { border-radius: 0 2px 2px 0; }
+.tps { font-size: 13px; font-style: italic; color: var(--ink-soft); min-width: 64px; font-variant-numeric: tabular-nums; }
+.actions { display: none; }
+.masthead .actions { display: inline-flex; gap: 4px; position: fixed; left: 16px; bottom: 16px; }
+.masthead .actions button { background: rgba(242, 234, 216, 0.92); }
+
+/* ---- notices ---- */
+.pill {
+  position: absolute; top: calc(var(--mast) + 14px); left: 50%; transform: translateX(-50%);
+  background: rgba(242, 234, 216, 0.96); border: 1px solid var(--rule); border-radius: 20px;
+  padding: 5px 16px; font-style: italic; color: var(--ink-soft); z-index: 4;
+  box-shadow: 0 2px 8px rgba(46, 42, 36, 0.08);
+}
+.pill.notice { color: var(--ink); top: calc(var(--mast) + 52px); }
+.pill .x { border: none; padding: 0 0 0 10px; font-size: 16px; }
+.mismatch {
+  position: absolute; top: 30%; left: 50%; transform: translateX(-50%); width: min(520px, 90vw);
+  background: var(--paper); border: 1px solid var(--ink); padding: 22px 28px; z-index: 5;
+}
+.mismatch h2 { font: 600 20px/1.2 "Cormorant SC", serif; letter-spacing: 0.06em; margin: 0 0 10px; }
+
+/* ---- almanac ---- */
+.almanac {
+  position: absolute; top: var(--mast); right: 0; bottom: 0; width: var(--panel);
+  background: rgba(242, 234, 216, 0.97);
+  border-left: 1px solid var(--rule);
+  box-shadow: -4px 0 18px rgba(46, 42, 36, 0.08);
+  display: flex; flex-direction: column;
+  transition: transform 0.35s ease, opacity 0.8s ease;
+  z-index: 2;
+}
+.almanac.closed { transform: translateX(100%); }
+.tabs { display: flex; flex-wrap: wrap; gap: 0 2px; padding: 8px 14px 0; border-bottom: 1px solid var(--rule); }
+.tabs button { border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 5px 6px 6px; font-size: 13.5px; letter-spacing: 0.1em; }
+.tabs button.active { background: none; color: var(--ink); border-bottom-color: var(--ink); }
+.tabs .close { margin-left: auto; font-size: 18px; letter-spacing: 0; }
+.page { overflow-y: auto; padding: 14px 22px 40px; flex: 1; }
+
+.page h1 { font: 600 26px/1.15 "Cormorant SC", serif; letter-spacing: 0.05em; margin: 6px 0 8px; }
+.page h2 {
+  font: 600 14px/1 "Cormorant SC", serif; letter-spacing: 0.18em; color: var(--ink-soft);
+  margin: 22px 0 8px; padding-bottom: 5px; border-bottom: 1px solid var(--rule);
+}
+.lede { font-style: italic; color: var(--ink-soft); margin: 0 0 6px; }
+.note { font-size: 15px; color: var(--ink-soft); margin: 6px 0; }
+.colophon { margin-top: 28px; font-size: 13px; font-style: italic; color: var(--ink-soft); text-align: center; }
+
+/* key */
+.key-row { display: flex; align-items: center; gap: 12px; padding: 3px 0; }
+.key-row .glyph { flex: 0 0 34px; height: 34px; display: inline-flex; }
+.key-text { display: flex; flex-direction: column; line-height: 1.25; }
+.key-label { font-weight: 500; }
+.key-note { font-size: 14.5px; color: var(--ink-soft); }
+.signals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 10px; margin-top: 6px; }
+.signal { display: flex; align-items: center; gap: 4px; }
+.signal .num { font-variant-numeric: lining-nums; color: var(--ink-soft); }
+.shortcuts { border-collapse: collapse; font-size: 15px; }
+.shortcuts td { padding: 3px 10px 3px 0; vertical-align: top; }
+kbd {
+  font: 500 13px/1 "Cormorant SC", serif; letter-spacing: 0.06em;
+  border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 3px; padding: 1px 5px 2px; background: rgba(255, 255, 255, 0.25);
+}
+
+/* person */
+.person-head { display: flex; gap: 14px; align-items: center; margin-top: 4px; }
+.portrait { flex: 0 0 56px; display: inline-flex; }
+.face-mark { margin-left: auto; color: var(--ink-soft, #6b6253); display: inline-flex; align-self: center; }
+.person .name { margin: 0; }
+.person .sub { color: var(--ink-soft); font-style: italic; }
+.obit { font-style: italic; font-size: 18px; border-left: 2px solid var(--blood); padding-left: 10px; margin: 14px 0 4px; }
+.follow-row { display: flex; align-items: center; gap: 12px; margin: 12px 0 4px; }
+.doing { font-style: italic; color: var(--ink-soft); }
+.meters { margin-top: 10px; }
+.meter { display: grid; grid-template-columns: 58px 1fr 30px; align-items: center; gap: 10px; margin: 5px 0; font-size: 15px; }
+.meter-label { color: var(--ink-soft); }
+.meter-track { height: 7px; background: var(--paper-shade); border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(46, 42, 36, 0.08); }
+.meter-fill { display: block; height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+.meter-fill.health { background: var(--health); }
+.meter-fill.grain { background: var(--grain); }
+.meter-fill.fruit { background: var(--fruit); }
+.meter-num { text-align: right; font-variant-numeric: lining-nums tabular-nums; color: var(--ink-soft); font-size: 14px; }
+.item.grain { color: #8f6a1c; } .item.fruit { color: var(--fruit); } .item.ore { color: var(--ore); }
+.carry p, .family p { margin: 4px 0; }
+.split { display: flex; height: 8px; border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(46, 42, 36, 0.08); }
+.split-grain { background: var(--grain); }
+.split-fruit { background: var(--fruit); flex: 1; }
+.person-link { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); margin-right: 0.6em; }
+.person-link:hover { border-bottom-color: var(--ink); }
+.person-link.dead { color: var(--ink-soft); font-style: italic; }
+.events { list-style: none; padding: 0; margin: 0; }
+.events li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px dotted var(--rule); font-size: 15.5px; }
+.events .when { color: var(--ink-soft); font-style: italic; font-size: 14px; white-space: nowrap; }
+
+/* mind */
+.plenty { margin-left: 0.8em; font: 500 13px/1 "Cormorant SC", serif; letter-spacing: 0.12em; color: #7a5a12; border: 1px solid rgba(194, 146, 43, 0.6); border-radius: 10px; padding: 2px 8px 3px; vertical-align: 3px; }
+.mind-top { display: flex; gap: 16px; align-items: flex-start; }
+.neurons { flex: 0 0 auto; line-height: 0; }
+.mind-side { flex: 1; min-width: 0; }
+.signal-now { display: flex; align-items: center; gap: 6px; min-height: 34px; }
+.mood { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 8px; margin-top: 4px; }
+.mood-label { color: var(--ink-soft); font-size: 15px; }
+.mood-track { position: relative; height: 7px; border-radius: 4px; background: linear-gradient(90deg, rgba(162, 65, 47, 0.35), var(--paper-shade) 50%, rgba(46, 42, 36, 0.35)); }
+.mood-mark { position: absolute; top: -3px; width: 3px; height: 13px; margin-left: -1.5px; background: var(--ink); border-radius: 1px; transition: left 0.2s ease; }
+.note.small { font-size: 13.5px; }
+.heads { margin-top: 10px; }
+.head-bar { display: grid; grid-template-columns: 64px 1fr 36px; align-items: center; gap: 8px; font-size: 14.5px; margin: 2px 0; color: var(--ink-soft); }
+.head-bar.top { color: var(--ink); }
+.hb-track { height: 5px; background: var(--paper-shade); border-radius: 3px; overflow: hidden; }
+.hb-fill { display: block; height: 100%; background: var(--ink-soft); transition: width 0.15s linear; }
+.head-bar.top .hb-fill { background: var(--ink); }
+.hb-num { text-align: right; font-variant-numeric: lining-nums tabular-nums; font-size: 13px; }
+.leanings { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 10px 0 4px; font-size: 14.5px; }
+.leanings dt { color: var(--ink-soft); font-style: italic; }
+.leanings dd { margin: 0; }
+.spark { display: block; margin-top: 8px; }
+
+/* ---- map labels (SVG over the canvas) ---- */
+svg.labels { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1; }
+svg.labels text { transition: opacity 0.6s ease; paint-order: stroke; stroke: rgba(242, 234, 216, 0.75); stroke-width: 3px; stroke-linejoin: round; }
+.people-name { font-family: "Cormorant SC", serif; font-weight: 600; letter-spacing: 0.22em; fill: var(--ink); text-anchor: middle; dominant-baseline: middle; }
+.place-name { font-family: "EB Garamond", serif; font-style: italic; fill: var(--ink-soft); text-anchor: middle; dominant-baseline: middle; letter-spacing: 0.04em; }
+.place-name.water { fill: #5b6f73; letter-spacing: 0.3em; }
+.river-name { font-family: "EB Garamond", serif; font-style: italic; fill: #4f6670; letter-spacing: 0.06em; stroke-width: 0.25px !important; }
+
+/* ---- look back, captions ---- */
+.overprint {
+  position: absolute; left: 0; right: var(--panel); top: 40%; text-align: center; pointer-events: none; z-index: 1;
+  font: 600 88px/1 "Cormorant SC", serif; letter-spacing: 0.12em; color: rgba(110, 70, 30, 0.22);
+}
+.caption {
+  position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); max-width: min(720px, 86vw);
+  font-style: italic; font-size: 21px; text-align: center; color: var(--ink); z-index: 4;
+  text-shadow: 0 0 10px var(--paper), 0 0 3px var(--paper); animation: fadein 1.6s ease;
+}
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.look-back { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; font-size: 14.5px; flex-wrap: wrap; }
+.look-back input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink-soft); }
+.lb-label { color: var(--ink-soft); font-style: italic; }
+.lb-year { font-variant-numeric: lining-nums; }
+
+/* ---- almanac pages ---- */
+.filters { display: flex; gap: 6px; margin: 4px 0 8px; flex-wrap: wrap; }
+select { font: 14px "EB Garamond", serif; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 2px; padding: 3px 6px; }
+.chronicle .year { margin-top: 16px; }
+.entry { position: relative; padding: 3px 0 3px 24px; margin: 0; cursor: pointer; border-radius: 3px; }
+.entry:hover { background: rgba(46, 42, 36, 0.05); }
+.entry .glyph { position: absolute; left: 2px; top: 4px; width: 18px; text-align: center; color: var(--ink-soft); font-size: 14px; }
+.entry.major .text { font-size: 18px; }
+.entry.major .text::first-letter { font: 600 1.6em/0.9 "Cormorant SC", serif; float: left; margin: 2px 4px 0 0; color: var(--blood); }
+.entry.minor { color: var(--ink-soft); font-size: 15px; }
+.entry.fresh { animation: fresh 3s ease; }
+@keyframes fresh { from { background: rgba(194, 146, 43, 0.25); } to { background: transparent; } }
+.people-card { border-top: 1px solid var(--rule); padding: 10px 0 12px; }
+.people-card .banner { height: 6px; border-top: 2px solid; border-radius: 1px; margin-bottom: 6px; }
+.people-card h2.people-name { font: 600 17px/1.2 "Cormorant SC", serif; letter-spacing: 0.08em; color: var(--ink); border: none; padding: 0; margin: 2px 0; cursor: pointer; }
+.people-card.war h2.people-name { color: var(--blood); }
+.people-stats { display: flex; gap: 14px; align-items: center; font-size: 14.5px; color: var(--ink-soft); flex-wrap: wrap; }
+.people-stats .num { color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.relations { margin: 6px 0; padding-left: 18px; font-size: 14.5px; }
+.lineage-bar { display: flex; height: 5px; margin-top: 8px; border-radius: 3px; overflow: hidden; background: var(--paper-shade); }
+.lb-seg { display: block; height: 100%; background: var(--ink-soft); border-right: 1px solid var(--paper); }
+.gone { padding-left: 18px; font-size: 14.5px; color: var(--ink-soft); }
+.gone .when { margin-left: 8px; font-style: italic; font-size: 13px; }
+.range { display: flex; margin: 2px 0 10px; }
+.range button { border-radius: 0; margin-left: -1px; font-size: 12.5px; letter-spacing: 0.05em; padding: 4px 6px 5px; white-space: nowrap; flex: 1; }
+.chart-box { margin: 8px 0 16px; }
+.chart-box figcaption { display: flex; justify-content: space-between; align-items: baseline; }
+.chart-title { font: 600 14px/1 "Cormorant SC", serif; letter-spacing: 0.14em; color: var(--ink-soft); }
+.table-toggle { font-size: 12px; padding: 2px 6px 3px; }
+svg.chart { display: block; margin-top: 4px; overflow: visible; }
+svg.chart .tick { font: 10.5px "EB Garamond", serif; fill: var(--ink-soft); font-variant-numeric: lining-nums tabular-nums; }
+svg.chart .unit { font-style: italic; }
+.table-wrap { max-height: 220px; overflow-y: auto; margin-top: 4px; }
+table.data { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.data td { padding: 1px 6px; border-bottom: 1px dotted var(--rule); }
+table.data td.num { text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+.multiple { display: grid; grid-template-columns: 120px 1fr; grid-template-rows: repeat(3, 4px); gap: 2px 8px; align-items: center; margin: 6px 0; font-size: 13.5px; }
+.m-name { grid-row: 1 / span 3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-bar { display: block; height: 4px; border-radius: 2px; }
+.m-bar.wealth { background: var(--ink); } .m-bar.trade { background: var(--grain); } .m-bar.share { background: var(--fruit); }
+.relations-map { margin-top: 6px; }
+.relations-map .tick { font: 10px "Cormorant SC", serif; fill: var(--ink-soft); letter-spacing: 0.05em; }
+.lineage-list { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.lineage { display: inline-flex; align-items: center; gap: 4px; font: 14px "EB Garamond", serif; letter-spacing: 0; }
+.lineage .swatch { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--ink); }
+.lex-row { display: grid; grid-template-columns: 34px 18px 1fr; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px dotted var(--rule); }
+.lex-num { color: var(--ink-soft); font-variant-numeric: lining-nums; }
+.lex-use { display: block; font-size: 13px; color: var(--ink-soft); font-style: italic; }
+.marks { padding-left: 18px; font-size: 14.5px; }
+.layers { display: flex; flex-direction: column; gap: 4px; }
+.layer { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.layer input { margin-top: 5px; accent-color: var(--ink); }
+.belongs { margin: 6px 0 0; font-size: 15.5px; }
+.belongs .chief { font-style: italic; }
+
+/* ---- ambient ---- */
+.ambient-line {
+  position: absolute; left: 26px; bottom: 22px; font-style: italic; font-size: 19px;
+  color: var(--ink); opacity: 0; pointer-events: none; transition: opacity 1.2s ease;
+  text-shadow: 0 0 8px var(--paper), 0 0 2px var(--paper);
+}
+.app.ambient .ambient-line { opacity: 0.85; }
+.app.ambient .masthead, .app.ambient .almanac, .app.ambient .actions { opacity: 0; pointer-events: none; }
+.app.ambient .overprint { right: 0; }
+.app.ambient canvas.map { cursor: none; }
+
+/* ---- narrow screens: the almanac becomes a bottom sheet ---- */
+@media (max-width: 700px) {
+  :root { --mast: 46px; }
+  body { font-size: 16px; }
+  .masthead { grid-template-columns: auto 1fr auto; gap: 8px; padding: 0 10px; }
+  .run { font-size: 15px; letter-spacing: 0.1em; }
+  .date { font-size: 16px; text-align: left; }
+  .date .day, .pop, .tps, .speeds button:not(.on) { display: none; }
+  .speeds button.on { border-radius: 2px; }
+  .almanac {
+    top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 52vh;
+    border-left: none; border-top: 1px solid var(--rule);
+    box-shadow: 0 -4px 18px rgba(46, 42, 36, 0.1);
+    border-radius: 10px 10px 0 0;
+  }
+  .almanac.closed { transform: translateY(100%); }
+  .masthead .actions { top: calc(var(--mast) + 8px); bottom: auto; left: auto; right: 10px; }
+}
+
+/* What they hear, and dependent children, in the person card */
+.heard { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.35rem; }
+.dependent { font-style: italic; }
+.courting-badge {
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px;
+  font: 600 11.5px/1.4 "Cormorant SC", serif; letter-spacing: 0.06em;
+  background: rgba(180, 120, 60, 0.16); color: var(--grain); border: 1px solid rgba(180, 120, 60, 0.35);
+}
+
+/* Floating Layers popover */
+.layers-wrap { position: relative; display: inline-block; }
+.layers-pop {
+  position: absolute; bottom: calc(100% + 8px); left: 0; width: 220px;
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 6px;
+  padding: 10px 12px; box-shadow: 0 4px 16px rgba(46, 42, 36, 0.14); z-index: 30;
+}
+.layers-pop h3 { margin: 0 0 6px; font: 600 13px/1.2 "Cormorant SC", serif; letter-spacing: 0.08em; color: var(--ink-soft); }
+
+/* Inline chart legends */
+.chart-legend {
+  display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 6px;
+  font-size: 12.5px; color: var(--ink-soft);
+}
+.leg-item { display: inline-flex; align-items: center; gap: 5px; }
+.leg-swatch { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+.leg-val { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 500; }
+
+/* Earned Age of Plenty status card */
+.plenty-card {
+  margin: 8px 0 16px; padding: 10px 12px; border: 1px solid var(--rule);
+  border-radius: 6px; background: rgba(180, 145, 70, 0.07);
+}
+.plenty-card h2 { margin: 0 0 4px; }
+.plenty-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px;
+  margin: 8px 0 0; font-size: 13.5px;
+}
+.plenty-grid dt { color: var(--ink-soft); font-size: 12px; }
+.plenty-grid dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+/* Collapsible brain internals + person back bar */
+.brain-details { margin-top: 8px; border-top: 1px dotted var(--rule); padding-top: 6px; }
+.brain-details summary {
+  cursor: pointer; font: 600 13px/1.3 "Cormorant SC", serif;
+  letter-spacing: 0.06em; color: var(--ink-soft);
+}
+.page-back {
+  display: inline-flex; align-items: center; gap: 4px; margin-bottom: 8px;
+  font-size: 13px; color: var(--ink-soft); background: none; border: none; padding: 0; cursor: pointer;
+}
+.page-back:hover { color: var(--ink); }
+
+/* Hall of fame (Evolution page) */
+.hall { margin: 4px 0 18px; }
+.hall-list { list-style: none; padding: 0; margin: 6px 0; font-size: 14.5px; }
+.hall-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 4px 0; border-top: 1px dotted var(--rule); }
+.hall-list li.barren { color: var(--ink-soft); }
+.hall-list .rank { width: 1.8em; text-align: right; font-style: italic; color: var(--ink-soft); }
+.hall-list .swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; align-self: center; }
+.hall-list .hall-name { font: 600 15px/1.2 "Cormorant SC", serif; letter-spacing: 0.05em; }
+.hall-list .hall-facts { font-size: 13.5px; color: var(--ink-soft); }
+.hall-more { font-size: 13.5px; font-style: italic; }
+.gone-details { margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 8px; }
+.gone-details > summary { cursor: pointer; font-family: "Fraunces", Georgia, serif; font-size: 15px; color: var(--ink-soft); }
+.gone-details .gone { max-height: 260px; overflow-y: auto; padding-right: 4px; }
+.show-more { display: inline-block; margin-top: 8px; font-size: 13px; padding: 3px 10px; border: 1px solid var(--rule); background: transparent; color: var(--ink-soft); cursor: pointer; }
+.show-more:hover { color: var(--ink); border-color: var(--ink-soft); }

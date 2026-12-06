@@ -1,0 +1,4 @@
+/target
+/runs
+/crates/tank-viewer/dist
+__pycache__/

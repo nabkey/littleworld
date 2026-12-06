@@ -1,0 +1,8 @@
+#!/bin/sh
+# Fast checks before every commit (seconds). The full gate is scripts/check.sh.
+# Enabled with: git config core.hooksPath .githooks
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+cargo fmt --all --check || { echo "pre-commit: run 'cargo fmt --all'" >&2; exit 1; }
+python3 -B scripts/arch_check.py
+python3 -B scripts/size_check.py

@@ -1,0 +1,32 @@
+[package]
+name = "tank-viewer"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+tank-proto.workspace = true
+
+# Everything that touches the browser is wasm32-only.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+leptos = { version = "0.8", features = ["csr"] }
+wgpu = { version = "30", default-features = false, features = ["webgpu", "webgl", "wgsl"] }
+wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+bytemuck = { version = "1", features = ["derive"] }
+console_error_panic_hook = "0.1"
+web-sys = { version = "0.3", features = [
+  "Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "HtmlInputElement",
+  "WebSocket", "BinaryType", "MessageEvent", "CloseEvent", "ErrorEvent", "Event",
+  "MouseEvent", "WheelEvent", "KeyboardEvent", "PointerEvent", "TouchEvent", "TouchList", "Touch",
+  "Location", "Storage", "History", "DomRect", "Performance", "console", "CssStyleDeclaration",
+  "ResizeObserver", "ResizeObserverEntry", "Navigator", "Gpu", "AddEventListenerOptions", "EventTarget",
+] }
+
+[lints]
+workspace = true

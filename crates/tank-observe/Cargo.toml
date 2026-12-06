@@ -1,0 +1,17 @@
+[package]
+name = "tank-observe"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tank-sim.workspace = true
+tank-proto.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+postcard.workspace = true
+
+[lints]
+workspace = true

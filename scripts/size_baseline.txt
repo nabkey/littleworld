@@ -1,0 +1,2 @@
+# Rust files allowed over the size limit, and their maximum line counts.
+# Lower with `python3 scripts/size_check.py --tighten`.

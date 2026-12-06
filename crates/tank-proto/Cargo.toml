@@ -1,0 +1,13 @@
+[package]
+name = "tank-proto"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+postcard.workspace = true
+
+[lints]
+workspace = true
